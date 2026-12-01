@@ -218,7 +218,7 @@ footer p{font-size:.8rem;color:var(--muted)}
     </p>
     <div class="hero-actions">
       <a href="#projects" class="btn-primary">View Projects</a>
-      <a href="Subash_M_DotNet_Developer_Resume.pdf" download="Subash_M_DotNet_Developer_Resume.pdf" class="btn-download">
+      <a href="Subash_M_DotNet_Developer_Resume.pdf" id="resumeBtn" class="btn-download">
         <span class="dl-icon">↓</span> Download Resume
       </a>
       <a href="#contact" class="btn-ghost">Get in touch →</a>
@@ -514,6 +514,24 @@ document.querySelectorAll('.btn-primary,.btn-download,.btn-ghost').forEach(btn=>
   r.style.cssText=`position:absolute;border-radius:50%;background:rgba(255,255,255,.25);width:${s}px;height:${s}px;left:${e.clientX-b.left-s/2}px;top:${e.clientY-b.top-s/2}px;transform:scale(0);animation:ripple .55s ease-out forwards;pointer-events:none;`;
   this.appendChild(r);setTimeout(()=>r.remove(),600);
 }));
+// Resume download: finds whichever PDF is in the repo root and downloads it under its own name
+const RESUME_REPO='SubashCSE1721/subash-advanced-portfolio'; // <-- your portfolio repo (owner/repo)
+document.getElementById('resumeBtn').addEventListener('click',async function(e){
+  e.preventDefault();
+  const fallback=this.getAttribute('href');
+  try{
+    const r=await fetch(`https://api.github.com/repos/${RESUME_REPO}/contents/`);
+    if(!r.ok)throw new Error('api');
+    const pdfs=(await r.json()).filter(f=>f.type==='file'&&/\.pdf$/i.test(f.name));
+    if(!pdfs.length)throw new Error('none');
+    const f=pdfs.find(x=>/resume|cv/i.test(x.name))||pdfs[0];
+    const blob=await (await fetch(f.download_url)).blob();
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);a.download=f.name;
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  }catch(err){window.location.href=fallback}
+});
 // Typing effect
 const phrases=['.NET automation tools','scalable backend APIs','healthcare IT systems','things that save hours'];
 const tel=document.querySelector('.typed-text');let pi=0,ci=0,del=false;
